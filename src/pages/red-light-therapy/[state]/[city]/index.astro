@@ -1,0 +1,267 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import { getBusinessesByCity } from '../../../../lib/supabase';
+
+export async function getStaticPaths() {
+  // For now, we'll hardcode some popular city combinations
+  // Later this can be dynamic based on the database
+  const cityPaths = [
+    { state: 'california', city: 'los-angeles' },
+    { state: 'california', city: 'san-francisco' },
+    { state: 'california', city: 'san-diego' },
+    { state: 'texas', city: 'austin' },
+    { state: 'texas', city: 'dallas' },
+    { state: 'texas', city: 'houston' },
+    { state: 'florida', city: 'miami' },
+    { state: 'florida', city: 'orlando' },
+    { state: 'new-york', city: 'new-york' },
+    { state: 'illinois', city: 'chicago' },
+    { state: 'colorado', city: 'denver' },
+  ];
+  
+  return cityPaths.map(({ state, city }) => ({
+    params: { state, city }
+  }));
+}
+
+const { state, city } = Astro.params;
+const stateName = state?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+const cityName = city?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+// Get businesses for this city
+const businesses = await getBusinessesByCity(stateName || '', cityName || '');
+
+const pageTitle = `Red Light Therapy in ${cityName}, ${stateName} - Find Providers Near You`;
+const pageDescription = `Discover ${businesses.length}+ red light therapy providers in ${cityName}, ${stateName}. Compare services, pricing, and amenities to find your perfect wellness experience.`;
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-primary-50 to-wellness-100 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <nav class="text-sm text-wellness-600 mb-4">
+          <a href="/" class="hover:text-primary-600">Home</a>
+          <span class="mx-2">/</span>
+          <a href="/red-light-therapy/" class="hover:text-primary-600">Red Light Therapy</a>
+          <span class="mx-2">/</span>
+          <a href={`/red-light-therapy/${state}/`} class="hover:text-primary-600">{stateName}</a>
+          <span class="mx-2">/</span>
+          <span class="text-wellness-900">{cityName}</span>
+        </nav>
+        
+        <h1 class="text-4xl md:text-5xl font-bold text-wellness-900 mb-4">
+          Red Light Therapy in
+          <span class="text-gradient"> {cityName}, {stateName}</span>
+        </h1>
+        <p class="text-xl text-wellness-600 mb-8 max-w-3xl mx-auto">
+          Find {businesses.length}+ trusted red light therapy providers in {cityName}. 
+          Compare services, pricing, and amenities to find your perfect wellness experience.
+        </p>
+        
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-2xl mx-auto">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary-600 mb-2">{businesses.length}</div>
+            <div class="text-wellness-600">Providers</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary-600 mb-2">24/7</div>
+            <div class="text-wellness-600">Availability</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary-600 mb-2">100%</div>
+            <div class="text-wellness-600">Verified</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Filters -->
+  <section class="py-8 bg-white border-b border-wellness-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-4">
+        <div class="filter-chip active">All Providers</div>
+        <div class="filter-chip">Full Body Beds</div>
+        <div class="filter-chip">Panels</div>
+        <div class="filter-chip">Masks</div>
+        <div class="filter-chip">Spa Style</div>
+        <div class="filter-chip">Parking Available</div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Providers Grid -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-wellness-900 mb-4">Red Light Therapy Providers in {cityName}</h2>
+        <p class="text-wellness-600">Browse and compare providers in your area</p>
+      </div>
+      
+      {businesses.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {businesses.map(business => {
+            const businessSlug = business.post_title.toLowerCase()
+              .replace(/[^a-z0-9\s-]/g, '')
+              .replace(/\s+/g, '-')
+              .replace(/-+/g, '-')
+              .trim();
+            
+            return (
+              <div class="search-card">
+                <div class="flex justify-between items-start mb-3">
+                  <h3 class="text-lg font-semibold text-wellness-900 line-clamp-2">
+                    {business.post_title}
+                  </h3>
+                  {business.claimed && (
+                    <span class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded-full">
+                      Verified
+                    </span>
+                  )}
+                </div>
+                
+                <div class="space-y-2 mb-4">
+                  <div class="flex items-center text-sm text-wellness-600">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {business.street}, {business.city}
+                  </div>
+                  
+                  {business.phone && (
+                    <div class="flex items-center text-sm text-wellness-600">
+                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                      {business.phone}
+                    </div>
+                  )}
+                  
+                  {business.price && (
+                    <div class="flex items-center text-sm text-wellness-600">
+                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                      </svg>
+                      {business.price}
+                    </div>
+                  )}
+                </div>
+                
+                <div class="flex space-x-2">
+                  <a 
+                    href={`/red-light-therapy/${state}/${city}/${businessSlug}/`}
+                    class="btn-primary text-sm px-4 py-2 flex-1 text-center"
+                  >
+                    View Details
+                  </a>
+                  {business.website && (
+                    <a 
+                      href={business.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn-secondary text-sm px-4 py-2"
+                    >
+                      Website
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="text-center py-12">
+          <div class="text-6xl mb-4">🔍</div>
+          <h3 class="text-xl font-semibold text-wellness-900 mb-2">No providers found</h3>
+          <p class="text-wellness-600 mb-6">
+            We don't have any red light therapy providers listed for {cityName}, {stateName} yet.
+          </p>
+          <a href="/contact" class="btn-primary">
+            Suggest a Provider
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+  
+  <!-- Local SEO Content -->
+  <section class="py-16 bg-wellness-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="prose prose-lg max-w-none">
+        <h2 class="text-2xl font-bold text-wellness-900 mb-6">
+          Red Light Therapy in {cityName}, {stateName}
+        </h2>
+        
+        <p class="text-wellness-600 mb-6">
+          {cityName} residents have access to a growing number of red light therapy providers 
+          offering professional wellness services. Whether you're looking for skin rejuvenation, 
+          muscle recovery, or general wellness benefits, you'll find qualified providers 
+          throughout the {cityName} area.
+        </p>
+        
+        <h3 class="text-xl font-semibold text-wellness-900 mb-4">
+          Benefits of Red Light Therapy
+        </h3>
+        
+        <p class="text-wellness-600 mb-4">
+          Red light therapy, also known as photobiomodulation, uses specific wavelengths of light 
+          to support cellular function and promote wellness. Common benefits may include:
+        </p>
+        
+        <ul class="list-disc list-inside text-wellness-600 mb-6">
+          <li>Support for skin appearance and texture</li>
+          <li>Muscle recovery and performance support</li>
+          <li>General wellness and relaxation</li>
+          <li>Improved circulation and energy</li>
+        </ul>
+        
+        <h3 class="text-xl font-semibold text-wellness-900 mb-4">
+          Finding the Right Provider in {cityName}
+        </h3>
+        
+        <p class="text-wellness-600 mb-4">
+          When choosing a red light therapy provider in {cityName}, consider:
+        </p>
+        
+        <ul class="list-disc list-inside text-wellness-600 mb-6">
+          <li>Location convenience and parking availability</li>
+          <li>Equipment quality and maintenance standards</li>
+          <li>Session pricing and package options</li>
+          <li>Staff training and certification</li>
+          <li>Customer reviews and testimonials</li>
+        </ul>
+        
+        <div class="bg-wellness-50 p-6 rounded-lg">
+          <p class="text-sm text-wellness-600">
+            <strong>Disclaimer:</strong> This directory is for informational purposes only. 
+            We do not provide medical advice, diagnosis, or treatment. Please consult with 
+            a licensed healthcare professional for medical concerns.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Filter functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const filterChips = document.querySelectorAll('.filter-chip');
+    
+    filterChips.forEach(chip => {
+      chip.addEventListener('click', function() {
+        // Remove active class from all chips
+        filterChips.forEach(c => c.classList.remove('active'));
+        
+        // Add active class to clicked chip
+        this.classList.add('active');
+        
+        // Here you would implement the actual filtering logic
+        // For now, this is just a visual demonstration
+      });
+    });
+  });
+</script>

@@ -1,0 +1,222 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { getBusinessesByState, getCitiesByState } from '../../../lib/supabase';
+
+export async function getStaticPaths() {
+  // For now, we'll hardcode the states. Later this can be dynamic
+  const states = [
+    'california', 'texas', 'florida', 'new-york', 'illinois', 'colorado',
+    'washington', 'oregon', 'nevada', 'arizona', 'utah', 'georgia'
+  ];
+  
+  return states.map(state => ({
+    params: { state }
+  }));
+}
+
+const { state } = Astro.params;
+const stateName = state?.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+// Get businesses and cities for this state
+const businesses = await getBusinessesByState(stateName || '');
+const cities = await getCitiesByState(stateName || '');
+
+// Group businesses by city
+const businessesByCity = businesses.reduce((acc, business) => {
+  const city = business.city;
+  if (!acc[city]) {
+    acc[city] = [];
+  }
+  acc[city].push(business);
+  return acc;
+}, {} as Record<string, typeof businesses>);
+
+const pageTitle = `Red Light Therapy in ${stateName} - Find Providers Near You`;
+const pageDescription = `Discover ${businesses.length}+ red light therapy providers in ${stateName}. Browse by city, compare services, and find the perfect wellness experience.`;
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-br from-primary-50 to-wellness-100 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <h1 class="text-4xl md:text-5xl font-bold text-wellness-900 mb-4">
+          Red Light Therapy in
+          <span class="text-gradient"> {stateName}</span>
+        </h1>
+        <p class="text-xl text-wellness-600 mb-8 max-w-3xl mx-auto">
+          Find {businesses.length}+ trusted red light therapy providers across {stateName}. 
+          Browse by city, compare services, and connect with wellness professionals in your area.
+        </p>
+        
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-2xl mx-auto">
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary-600 mb-2">{businesses.length}</div>
+            <div class="text-wellness-600">Providers</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary-600 mb-2">{cities.length}</div>
+            <div class="text-wellness-600">Cities</div>
+          </div>
+          <div class="text-center">
+            <div class="text-3xl font-bold text-primary-600 mb-2">100%</div>
+            <div class="text-wellness-600">Verified</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Cities Grid -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-wellness-900 mb-4">Cities in {stateName}</h2>
+        <p class="text-wellness-600">Browse red light therapy providers by city</p>
+      </div>
+      
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {cities.map(city => {
+          const cityBusinesses = businessesByCity[city] || [];
+          const citySlug = city.toLowerCase().replace(/\s+/g, '-');
+          
+          return (
+            <a 
+              href={`/red-light-therapy/${state}/${citySlug}/`}
+              class="card text-center hover:shadow-lg transition-all duration-200 hover:scale-105"
+            >
+              <div class="font-semibold text-wellness-900 mb-1">{city}</div>
+              <div class="text-sm text-wellness-600">{cityBusinesses.length} provider{cityBusinesses.length !== 1 ? 's' : ''}</div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+  
+  <!-- All Providers -->
+  <section class="py-16 bg-wellness-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold text-wellness-900 mb-4">All Providers in {stateName}</h2>
+        <p class="text-wellness-600">Complete list of red light therapy providers</p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {businesses.map(business => {
+          const businessSlug = business.post_title.toLowerCase()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .trim();
+          
+          return (
+            <div class="search-card">
+              <div class="flex justify-between items-start mb-3">
+                <h3 class="text-lg font-semibold text-wellness-900 line-clamp-2">
+                  {business.post_title}
+                </h3>
+                {business.claimed && (
+                  <span class="bg-primary-100 text-primary-800 text-xs px-2 py-1 rounded-full">
+                    Verified
+                  </span>
+                )}
+              </div>
+              
+              <div class="space-y-2 mb-4">
+                <div class="flex items-center text-sm text-wellness-600">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {business.city}, {business.region}
+                </div>
+                
+                {business.phone && (
+                  <div class="flex items-center text-sm text-wellness-600">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    {business.phone}
+                  </div>
+                )}
+              </div>
+              
+              <div class="flex space-x-2">
+                <a 
+                  href={`/red-light-therapy/${state}/${business.city.toLowerCase().replace(/\s+/g, '-')}/${businessSlug}/`}
+                  class="btn-primary text-sm px-4 py-2 flex-1 text-center"
+                >
+                  View Details
+                </a>
+                {business.website && (
+                  <a 
+                    href={business.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-secondary text-sm px-4 py-2"
+                  >
+                    Website
+                  </a>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+  
+  <!-- SEO Content -->
+  <section class="py-16 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="prose prose-lg max-w-none">
+        <h2 class="text-2xl font-bold text-wellness-900 mb-6">
+          Red Light Therapy Services in {stateName}
+        </h2>
+        
+        <p class="text-wellness-600 mb-6">
+          {stateName} is home to a growing number of red light therapy providers offering 
+          professional wellness services. Whether you're looking for skin rejuvenation, 
+          muscle recovery, or general wellness benefits, you'll find qualified providers 
+          throughout the state.
+        </p>
+        
+        <h3 class="text-xl font-semibold text-wellness-900 mb-4">
+          Popular Cities for Red Light Therapy in {stateName}
+        </h3>
+        
+        <ul class="list-disc list-inside text-wellness-600 mb-6">
+          {cities.slice(0, 5).map(city => (
+            <li>{city} - {businessesByCity[city]?.length || 0} providers</li>
+          ))}
+        </ul>
+        
+        <h3 class="text-xl font-semibold text-wellness-900 mb-4">
+          What to Look for in a Red Light Therapy Provider
+        </h3>
+        
+        <p class="text-wellness-600 mb-4">
+          When choosing a red light therapy provider in {stateName}, consider factors such as:
+        </p>
+        
+        <ul class="list-disc list-inside text-wellness-600 mb-6">
+          <li>Professional certification and training</li>
+          <li>Equipment quality and maintenance</li>
+          <li>Session pricing and packages</li>
+          <li>Location convenience and parking</li>
+          <li>Customer reviews and testimonials</li>
+        </ul>
+        
+        <div class="bg-wellness-50 p-6 rounded-lg">
+          <p class="text-sm text-wellness-600">
+            <strong>Disclaimer:</strong> This directory is for informational purposes only. 
+            We do not provide medical advice, diagnosis, or treatment. Please consult with 
+            a licensed healthcare professional for medical concerns.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

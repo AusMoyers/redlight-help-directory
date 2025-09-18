@@ -1,0 +1,191 @@
+﻿Product Requirements Document (PRD)
+Project: Red Light Therapy Directory - redlight.help
+Owner: Austin Moyers
+Version: 1.0
+Date: 9.17.25
+________________
+
+
+1. Project Overview
+A sleek, modern Red Light Therapy (RLT) directory website designed to rank for “red light therapy + location” queries at the state and city level.
+
+The site must avoid making medical claims and instead act strictly as a locator and informational directory for providers.
+
+Use Astro Framework and Supabase for the backend. I’ll provide access token for you to create an MCP with Supabase - sbp_f0ab70299aa6276dbad53414f4d7ce63a2d767e2
+The website will eventually go live in cloudflare pages under the domain “redlight.help”. So we’ll need to sync the project to github for deployment
+You can find all of the project data in the csv called redlight.help.data.csv
+________________
+
+
+2. Goals & Objectives
+* Build a programmatic SEO directory that captures state-level and city-level search traffic.
+
+* Provide users with a clean, professional, and easy-to-use search and filter interface.
+
+* Establish trust through transparency, disclaimers, and compliance with medical advertising guidelines.
+
+* Monetization potential via sponsored listings, featured placements, and affiliate partnerships with device makers.
+
+________________
+
+
+3. Sitemap Structure
+Core Pages
+   * / (Homepage)
+
+   * /red-light-therapy/[state]/ (State Pillar Pages)
+
+   * /red-light-therapy/[state]/[city]/ (City Pages)
+
+   * /red-light-therapy/[state]/[city]/[business-name]/ (Business Profile Pages)
+
+   * /about/ (Optional; explains directory mission)
+
+   * /legal/ (Legal disclaimer page; strict “no medical claims” statement)
+
+   * /contact/ (Contact form page)
+
+Example Sitemap
+      * /
+
+      * /red-light-therapy/california/
+  - /red-light-therapy/california/los-angeles/
+  - /red-light-therapy/california/san-diego/
+
+      * /red-light-therapy/texas/
+  - /red-light-therapy/texas/austin/
+  - /red-light-therapy/texas/dallas/
+
+      * /legal/
+
+      * /contact/
+
+________________
+
+
+4. Key Features
+Search & Filtering
+         * Global search bar (one search field, search by business name, city, state).
+
+         * Filter options on state & city pages:
+
+            * Service type: full-body bed, panel, mask.
+
+            * Use case: skin rejuvenation, recovery, wellness (no medical claims).
+
+            * Price range: $–$$$ (if data available).
+
+            * Amenities: parking, spa-style, memberships.
+
+Directory Listings
+               * Business card design with:
+
+                  * Business name
+
+                  * Address / location map embed
+
+                  * Phone / email / website link
+
+                  * Service details (device type, pricing if available)
+
+                  * CTA button: “Visit Website” or “Call Now”
+
+Programmatic Content
+                     * State pages auto-generate with all listings in that state.
+
+                     * City pages include listings + ~200–300 words of localized intro content.
+
+                     * Business profile pages with full details and optional images.
+                     * Strategic internal linking for SEO.
+
+UX / UI
+                        * Clean, modern interface (inspired by SaaS directories).
+                        * Header always fixed for navigation
+
+                        * Micro animations: hover effects on cards, smooth transitions on filter changes, button press animations.
+                        * Infinite scroll on index pages (until there are no more listings in the category)
+
+                        * Responsive design (mobile-first).
+
+Global Elements
+                           * Header/Nav: Home | About | Directory | Contact | Legal
+
+                           * Footer: Disclaimer link, Contact Us, Home button, © Year
+
+________________
+
+
+5. Legal & Compliance
+                              * Strict disclaimer: The site cannot and will not make medical claims.
+
+                              * Dedicated /legal/ page stating:
+
+                                 * The site is for informational purposes only.
+
+                                 * No advice, diagnosis, or medical endorsement is provided.
+
+                                 * Users must consult licensed professionals for medical concerns.
+
+                                    * Disclaimer must be linked in the footer of every page.
+
+________________
+
+
+6. Technical Requirements
+                                       * CMS / Framework: Lightweight, SEO-friendly (Astro).
+
+                                       * Database: Listings stored in structured DB (Supabase).
+
+                                       * APIs: Optional integration with openstreetMap API for geolocation & map embeds.
+
+                                       * Schema Markup:
+
+                                          * LocalBusiness schema for listings.
+
+                                          * FAQ schema for city/state pages.
+
+                                             * Performance: Pages should load <2s; images optimized.
+
+________________
+
+
+7. Design Guidelines
+                                                * Sleek, minimal layout with whitespace.
+
+                                                * Neutral / wellness-oriented color palette (e.g., whites, muted reds, warm grays).
+
+                                                * Rounded corners, subtle shadows, modern typography (sans-serif).
+
+                                                * Icons for amenities & filters.
+
+                                                * Hover animations for buttons and cards.
+
+________________
+
+
+8. Future Enhancements
+                                                   * User reviews / ratings system.
+
+                                                   * Membership tiers for businesses (basic vs featured).
+
+                                                   * Affiliate integrations (e.g., RLT home devices).
+
+________________
+
+
+9. Success Criteria
+                                                      * Ranking on page 1 for “red light therapy [city]” queries in 5+ major metros within 6 months.
+
+                                                      * 100+ listings imported across at least 10 states.
+
+                                                      * Bounce rate <50% on city pages.
+
+                                                      * At least 20% of traffic engages with search or filters.
+
+________________
+
+
+
+
+9. Final notes
+I’ve never deployed or maintained a website with this tech stack. Provide a txt document that will give me full instructions for deployment (from cursor to github to cloudflare pages) and maintenance of this website once it’s live.
